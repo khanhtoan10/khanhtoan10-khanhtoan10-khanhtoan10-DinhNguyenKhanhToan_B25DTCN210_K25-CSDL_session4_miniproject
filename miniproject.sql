@@ -1,0 +1,106 @@
+CREATE DATABASE ELEARING_ONLINE;
+USE ELEARING_ONLINE;
+
+CREATE TABLE STUDENT(
+    STUDENT_ID INT AUTO_INCREMENT PRIMARY KEY,
+    FULLNAME VARCHAR(50) NOT NULL,
+    DOB DATE NOT NULL,
+    EMAIL VARCHAR(50) UNIQUE -- Tăng độ dài email lên 50
+);
+
+CREATE TABLE TEACHER(
+    TEACHER_ID INT AUTO_INCREMENT PRIMARY KEY,
+    TEACHER_NAME VARCHAR(50) NOT NULL,
+    EMAIL VARCHAR(50) UNIQUE -- Tăng độ dài email lên 50
+);
+
+CREATE TABLE COURSE(
+    COURSE_ID INT AUTO_INCREMENT PRIMARY KEY,
+    COURSE_NAME VARCHAR(100),
+    TEACHER_ID INT,
+    DESCRIPTION VARCHAR(150),
+    SESSION SMALLINT NOT NULL DEFAULT 1,
+    FOREIGN KEY (TEACHER_ID) REFERENCES TEACHER(TEACHER_ID)
+);
+
+CREATE TABLE ENROLLMENT(
+    ENROLLMENT_ID INT AUTO_INCREMENT PRIMARY KEY,
+    STUDENT_ID INT,
+    COURSE_ID INT,
+    ENROLL_DATE DATE DEFAULT (CURRENT_DATE),
+    UNIQUE(STUDENT_ID, COURSE_ID),
+    FOREIGN KEY (STUDENT_ID) REFERENCES STUDENT(STUDENT_ID),
+    FOREIGN KEY (COURSE_ID) REFERENCES COURSE(COURSE_ID)
+);
+
+CREATE TABLE SCORE(
+    SCORE_ID INT AUTO_INCREMENT PRIMARY KEY,
+    STUDENT_ID INT,
+    COURSE_ID INT,
+    MID_SCORE DECIMAL(4,2) CHECK (MID_SCORE BETWEEN 0.0 AND 10.0),
+    FINAL_SCORE DECIMAL(4,2) CHECK (FINAL_SCORE BETWEEN 0.0 AND 10.0),
+    FOREIGN KEY (STUDENT_ID) REFERENCES STUDENT(STUDENT_ID),
+    FOREIGN KEY (COURSE_ID) REFERENCES COURSE(COURSE_ID),
+    UNIQUE(STUDENT_ID, COURSE_ID) -- Mỗi sinh viên chỉ có 1 kết quả mỗi môn
+);
+
+SET SQL_SAFE_UPDATES = 0;
+-- Thêm Giảng viên (TEACHER)
+-- 1. Thêm Giảng viên (Bảng TEACHER)
+-- 1. Thêm Giảng viên
+-- 1. Thêm Giảng viên (Thêm ID: 1, 2, 3, 4, 5)
+INSERT INTO TEACHER (TEACHER_ID, TEACHER_NAME, EMAIL) VALUES 
+(1, N'Nguyễn Văn A', 'anv@gmail.com'), 
+(2, N'Trần Thị B', 'btt@gmail.com'),
+(3, N'Lê Văn C', 'clv@gmail.com'), 
+(4, N'Phạm Minh D', 'dpm@gmail.com'),
+(5, N'Hoàng Gia E', 'ehg@gmail.com');
+
+-- 2. Thêm Khóa học (Thêm ID: 1, 2, 3, 4, 5)
+INSERT INTO COURSE (COURSE_ID, COURSE_NAME, DESCRIPTION, SESSION, TEACHER_ID) VALUES 
+(1, N'SQL Cơ Bản', N'Học về CSDL', 12, 1), 
+(2, N'Python Pro', N'Lập trình Python', 20, 2),
+(3, N'Web Design', N'HTML, CSS, JS', 15, 3), 
+(4, N'Data Science', N'Phân tích dữ liệu', 30, 4),
+(5, N'Machine Learning', N'Trí tuệ nhân tạo', 25, 5);
+
+-- 3. Thêm Sinh viên (Thêm ID: 1, 2, 3, 4, 5)
+INSERT INTO STUDENT (STUDENT_ID, FULLNAME, DOB, EMAIL) VALUES 
+(1, N'Nguyễn SV 1', '2002-01-01', 'sv1@gmail.com'), 
+(2, N'Trần SV 2', '2002-05-10', 'sv2@gmail.com'),
+(3, N'Lê SV 3', '2003-03-15', 'sv3@gmail.com'), 
+(4, N'Phạm SV 4', '2001-12-20', 'sv4@gmail.com'),
+(5, N'Vũ SV 5', '2002-08-08', 'sv5@gmail.com');
+
+-- 4. Đăng ký học (Khớp với Student_ID và Course_ID từ 1 đến 5)
+INSERT INTO ENROLLMENT (STUDENT_ID, COURSE_ID, ENROLL_DATE) VALUES 
+(1, 1, '2024-01-10'), 
+(1, 2, '2024-01-12'), 
+(2, 1, '2024-01-10'),
+(3, 3, '2024-01-15'), 
+(4, 4, '2024-01-20'),
+(5, 5, '2024-01-22');
+
+-- 5. Nhập điểm kết quả (Khớp ID tương ứng)
+INSERT INTO SCORE (STUDENT_ID, COURSE_ID, MID_SCORE, FINAL_SCORE) VALUES 
+(1, 1, 8.5, 9.0), 
+(1, 2, 7.0, 8.0), 
+(2, 1, 6.5, 7.5),
+(3, 3, 9.0, 8.5),
+(5, 5, 10.0, 9.5);
+
+-----------------------------------------------------------
+-- TRUY VẤN KIỂM TRA (PHẦN V)
+-----------------------------------------------------------
+
+-- Xem danh sách Khóa học kèm tên Giảng viên
+SELECT C.COURSE_ID, C.COURSE_NAME, T.TEACHER_NAME 
+FROM COURSE C
+JOIN TEACHER T ON C.TEACHER_ID = T.TEACHER_ID;
+
+-- Xem bảng điểm chi tiết của Sinh viên
+SELECT S.FULLNAME, C.COURSE_NAME, R.MID_SCORE, R.FINAL_SCORE,
+       (R.MID_SCORE * 0.3 + R.FINAL_SCORE * 0.7) AS DTB
+FROM SCORE R
+JOIN STUDENT S ON R.STUDENT_ID = S.STUDENT_ID
+JOIN COURSE C ON R.COURSE_ID = C.COURSE_ID;
